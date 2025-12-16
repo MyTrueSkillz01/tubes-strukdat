@@ -1,0 +1,18 @@
+# depslib dependency file v1.0
+1763915524 source:e:\kuliah\semester 3\strukdat\tugas besar\tubes\gudang.cpp
+	"gudang.h"
+
+1763915524 e:\kuliah\semester 3\strukdat\tugas besar\tubes\gudang.h
+	<iostream>
+
+1765863371 source:d:\kuliah\strukdat\tubes\main.cpp
+	<iostream>
+	"gudang.h"
+
+1765863397 d:\kuliah\strukdat\tubes\gudang.h
+	<iostream>
+	<string>
+
+1765863649 source:d:\kuliah\strukdat\tubes\gudang.cpp
+	"gudang.h"
+
