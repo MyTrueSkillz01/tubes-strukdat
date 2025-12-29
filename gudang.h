@@ -40,8 +40,9 @@ void deleteBarang(ListGudang &L, string namaRak, string namaBarang, string tglKe
 
 void searchBarang(ListGudang L, string namaBarang);
 
-void traversePreOrder(ListGudang L);
-void traversePostOrder(ListGudang L);
-void traverseInOrder(ListGudang L);
+
+void showAllRak(ListGudang L);
+void showSpecificRak(ListGudang L, string nama);
+void showMinMax(ListGudang L);
 
 #endif // GUDANG_H_INCLUDED

@@ -58,7 +58,7 @@ void insertBarang(ListGudang &L, string namaRak, adrBarang P) {
             }
             Q->nextBarang = P;
         }
-        cout << "[SUKSES] Barang " << P->namaBarang << " (Tgl: " << P->tanggalMasuk << ") masuk ke Rak " << namaRak << "." << endl;
+        cout << "[SUKSES] Barang " << P->namaBarang << " masuk ke Rak " << namaRak << "." << endl;
     } else {
         cout << "[ERROR] Rak " << namaRak << " tidak ditemukan!" << endl;
     }
@@ -124,16 +124,56 @@ void searchBarang(ListGudang L, string namaBarang) {
     if (!ketemu) cout << "Barang tidak ditemukan di gudang." << endl;
 }
 
-void traversePreOrder(ListGudang L) {
+void sortBarangByStok(adrBarang first) {
+    if (first == NULL) return;
+
+    bool swapped;
+    adrBarang ptr1;
+    adrBarang lptr = NULL;
+
+    do {
+        swapped = false;
+        ptr1 = first;
+
+        while (ptr1->nextBarang != lptr) {
+            if (ptr1->stok < ptr1->nextBarang->stok) {
+                string tempNama = ptr1->namaBarang;
+                int tempStok = ptr1->stok;
+                string tempTgl = ptr1->tanggalMasuk;
+
+                ptr1->namaBarang = ptr1->nextBarang->namaBarang;
+                ptr1->stok = ptr1->nextBarang->stok;
+                ptr1->tanggalMasuk = ptr1->nextBarang->tanggalMasuk;
+
+                ptr1->nextBarang->namaBarang = tempNama;
+                ptr1->nextBarang->stok = tempStok;
+                ptr1->nextBarang->tanggalMasuk = tempTgl;
+
+                swapped = true;
+            }
+            ptr1 = ptr1->nextBarang;
+        }
+        lptr = ptr1;
+    } while (swapped);
+}
+
+
+void showAllRak(ListGudang L) {
     adrRak P = L.first;
     if (P == NULL) { cout << "Gudang Kosong." << endl; return; }
 
-    cout << "\n=== TRAVERSAL PRE-ORDER (Rak -> Barang) ===" << endl;
+    cout << "\n=== DAFTAR SEMUA RAK & BARANG (SORTED STOK) ===" << endl;
     while (P != NULL) {
-        cout << "[RAK: " << P->namaRak << " - " << P->lokasiRak << "]" << endl;
+        sortBarangByStok(P->listBarang);
+
+        int count = 0;
+        adrBarang Q = P->listBarang;
+        while (Q != NULL) { count++; Q = Q->nextBarang; }
+
+        cout << "[RAK: " << P->namaRak << " (" << P->lokasiRak << ")] -> Isi: " << count << " item" << endl;
 
         adrBarang C = P->listBarang;
-        if (C == NULL) cout << "   (Kosong)" << endl;
+        if (C == NULL) cout << "   (Rak Kosong)" << endl;
         while (C != NULL) {
             cout << "   -> " << C->namaBarang << " (Stok: " << C->stok << ")" << endl;
             C = C->nextBarang;
@@ -143,49 +183,75 @@ void traversePreOrder(ListGudang L) {
     }
 }
 
-void traversePostOrder(ListGudang L) {
-    adrRak P = L.first;
-    if (P == NULL) { cout << "Gudang Kosong." << endl; return; }
+void showSpecificRak(ListGudang L, string nama) {
+    adrRak P = searchRak(L, nama);
 
-    cout << "\n=== TRAVERSAL POST-ORDER (Barang -> Rak) ===" << endl;
-    while (P != NULL) {
+    if (P == NULL) {
+        cout << "[INFO] Rak '" << nama << "' tidak ditemukan." << endl;
+    } else {
+        sortBarangByStok(P->listBarang);
+
+        int count = 0;
+        adrBarang Q = P->listBarang;
+        while (Q != NULL) { count++; Q = Q->nextBarang; }
+
+        cout << "\n=== DETAIL RAK: " << P->namaRak << " (SORTED STOK) ===" << endl;
+        cout << "Lokasi      : " << P->lokasiRak << endl;
+        cout << "Total Barang: " << count << endl;
+        cout << "Daftar Isi  :" << endl;
+
         adrBarang C = P->listBarang;
-        if (C == NULL) {
-            cout << "   (Tidak ada barang)" << endl;
-        } else {
-            while (C != NULL) {
-                cout << "   -> Item: " << C->namaBarang << " [Masuk: " << C->tanggalMasuk << "]" << endl;
-                C = C->nextBarang;
-            }
+        if (C == NULL) cout << "   (Kosong)" << endl;
+        while (C != NULL) {
+            cout << "   -> " << C->namaBarang
+                 << " [Stok: " << C->stok
+                 << " | Masuk: " << C->tanggalMasuk << "]" << endl;
+            C = C->nextBarang;
         }
-
-        cout << "   ^-- Adalah isi dari RAK: " << P->namaRak << endl;
-        cout << "--------------------------------" << endl;
-        P = P->nextRak;
+        cout << "================================" << endl;
     }
 }
 
-void traverseInOrder(ListGudang L) {
+void showMinMax(ListGudang L) {
     adrRak P = L.first;
-    if (P == NULL) { cout << "Gudang Kosong." << endl; return; }
+    if (P == NULL) { cout << "\n[INFO] Gudang Kosong." << endl; return; }
 
-    cout << "\n=== TRAVERSAL IN-ORDER (Anak 1 -> Rak -> Sisa Anak) ===" << endl;
+    int totalRak = 0;
+    while (P != NULL) { totalRak++; P = P->nextRak; }
+
+    struct DataRak { string nama; int jumlah; };
+    DataRak* arrRak = new DataRak[totalRak];
+
+    P = L.first;
+    int idx = 0;
     while (P != NULL) {
+        int count = 0;
         adrBarang C = P->listBarang;
-        cout << "[ RAK: " << P->namaRak << " ]" << endl;
-
-        if (C != NULL) {
-            cout << "   1. " << C->namaBarang << " (Stok: " << C->stok << ")" << endl;
-            C = C->nextBarang;
-        }
-
-        int i = 2;
-        while (C != NULL) {
-            cout << "   " << i << ". " << C->namaBarang << " (Stok: " << C->stok << ")" << endl;
-            C = C->nextBarang;
-            i++;
-        }
-        cout << "--------------------------------" << endl;
+        while (C != NULL) { count++; C = C->nextBarang; }
+        arrRak[idx].nama = P->namaRak;
+        arrRak[idx].jumlah = count;
+        idx++;
         P = P->nextRak;
     }
+
+    for (int i = 0; i < totalRak - 1; i++) {
+        for (int j = 0; j < totalRak - i - 1; j++) {
+            if (arrRak[j].jumlah > arrRak[j + 1].jumlah) {
+                DataRak temp = arrRak[j];
+                arrRak[j] = arrRak[j + 1];
+                arrRak[j + 1] = temp;
+            }
+        }
+    }
+
+    cout << "\n=== STATISTIK STOK PER RAK (SORTED) ===" << endl;
+    for (int i = 0; i < totalRak; i++) {
+        cout << "   [Rak " << arrRak[i].nama << "]\t: " << arrRak[i].jumlah << " item" << endl;
+    }
+    cout << "----------------------------------" << endl;
+    cout << ">> Rak dengan barang Terbanyak  : " << arrRak[0].nama << " (" << arrRak[0].jumlah << ")" << endl;
+    cout << ">> Rak dengan barang Terdikit : " << arrRak[totalRak - 1].nama << " (" << arrRak[totalRak - 1].jumlah << ")" << endl;
+    cout << "==================================" << endl;
+
+    delete[] arrRak;
 }

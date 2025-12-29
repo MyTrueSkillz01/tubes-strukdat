@@ -8,6 +8,7 @@ int main() {
     createList(G);
 
     int pilihan;
+    int subPilihan;
     string inNamaRak, inLokasi;
     string inNamaBarang, inTglMasuk, inTglKeluar;
     int inStok;
@@ -18,9 +19,8 @@ int main() {
         cout << "2. Barang Masuk + Tgl Masuk" << endl;
         cout << "3. Barang Keluar + Tgl Keluar" << endl;
         cout << "4. Cari Barang" << endl;
-        cout << "5. Tampil Pre-Order" << endl;
-        cout << "6. Tampil Post-Order" << endl;
-        cout << "7. Tampil In-Order" << endl;
+        cout << "5. Tampilkan Barang" << endl;
+        cout << "6. Statistik Rak" << endl;
         cout << "0. Keluar" << endl;
         cout << "Pilihan: ";
         cin >> pilihan;
@@ -57,15 +57,24 @@ int main() {
             break;
 
         case 5:
-            traversePreOrder(G);
+            cout << "\n   -- Menu Tampilan --" << endl;
+            cout << "   1. Tampilkan SEMUA Rak" << endl;
+            cout << "   2. Tampilkan 1 Rak Saja" << endl;
+            cout << "   Pilih: ";
+            cin >> subPilihan;
+
+            if (subPilihan == 1) {
+                showAllRak(G);
+            } else if (subPilihan == 2) {
+                cout << "   Masukkan Nama Rak: "; cin >> inNamaRak;
+                showSpecificRak(G, inNamaRak);
+            } else {
+                cout << "   Pilihan salah." << endl;
+            }
             break;
 
         case 6:
-            traversePostOrder(G);
-            break;
-
-        case 7:
-            traverseInOrder(G);
+            showMinMax(G);
             break;
 
         case 0:
